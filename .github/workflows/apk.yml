@@ -17,13 +17,14 @@ jobs:
         with: { gradle-version: "8.9" }
       - run: bash build-native.sh
       - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk Lunarvoice.apk
       - uses: actions/upload-artifact@v4
-        with: { name: Lunarvoice-apk, path: app/build/outputs/apk/debug/*.apk }
+        with: { name: Lunarvoice-apk, path: Lunarvoice.apk }
       - name: Attach APK to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/*.apk
+          files: Lunarvoice.apk
           generate_release_notes: true
           body: |
             Lunarvoice APK (debug-signed, arm64-v8a, Android 8+).
