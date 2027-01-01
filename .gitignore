@@ -1,0 +1,4 @@
+tinyasr/
+.gradle/
+build/
+app/src/main/cpp/lib/

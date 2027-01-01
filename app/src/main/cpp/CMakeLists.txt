@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(lunar C)
+add_library(lunar SHARED jni.c)
+target_include_directories(lunar PRIVATE ${CMAKE_SOURCE_DIR}/../../../../tinyasr/include)
+target_link_libraries(lunar ${CMAKE_SOURCE_DIR}/lib/libtinyasr.a log m dl)
+target_link_options(lunar PRIVATE -Wl,-z,max-page-size=16384)
