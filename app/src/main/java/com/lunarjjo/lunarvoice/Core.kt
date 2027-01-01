@@ -30,6 +30,12 @@ data class Style(
     val box: Boolean = false, val bold: Boolean = true, val caps: Boolean = false, val font: String = "sans-serif",
 )
 
+fun langName(code: String): String {
+    val base = Locale.forLanguageTag(code.substringBefore("-")).getDisplayLanguage(Locale.ENGLISH)
+    val name = if (base.isBlank() || base.equals(code, true)) code else base.replaceFirstChar { it.uppercase() }
+    return if (code.contains("-")) "$name (${code.substringAfter("-")})" else name
+}
+
 fun catalog(dir: File): Map<String, String> {
     val cache = File(dir, "models.json")
     runCatching { cache.writeText(URL("https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models.json").readText()) }

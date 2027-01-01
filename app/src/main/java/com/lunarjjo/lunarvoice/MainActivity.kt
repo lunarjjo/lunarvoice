@@ -50,6 +50,7 @@ fun App() {
     var video by remember { mutableStateOf<Uri?>(null) }
     var langs by remember { mutableStateOf(listOf("id", "en")) }
     var lang by remember { mutableStateOf("id") }
+    var langOpen by remember { mutableStateOf(false) }
     var chars by remember { mutableFloatStateOf(42f) }
     var style by remember { mutableStateOf(Style()) }
     val cues = remember { mutableStateListOf<Cue>() }
@@ -66,7 +67,10 @@ fun App() {
     val picker = rememberLauncherForActivityResult(OpenDocument()) { if (it != null) { video = it; cues.clear() } }
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            runCatching { langs = catalog(ctx.filesDir).keys.filter { it !in listOf("silero-vad", "tinylid", "tinypar") }.sorted() }
+            runCatching {
+                langs = catalog(ctx.filesDir).keys.filter { it !in listOf("silero-vad", "tinylid", "tinypar") }
+                    .sortedBy { langName(it) }
+            }
         }
     }
     fun export(name: String, text: String) { save = { it.write(text.toByteArray()) }; saver.launch(name) }
@@ -101,7 +105,17 @@ fun App() {
             })
         }
         item { OutlinedButton({ picker.launch(arrayOf("video/*")) }, enabled = !busy) { Text(if (video == null) "Pilih video" else "Ganti video") } }
-        item { Text("Bahasa ucapan"); Chips(langs.map { it to it }, lang) { lang = it } }
+        item {
+            Text("Bahasa ucapan")
+            Box {
+                OutlinedButton({ langOpen = true }, enabled = !busy) { Text(langName(lang)) }
+                DropdownMenu(expanded = langOpen, onDismissRequest = { langOpen = false }) {
+                    langs.forEach { code ->
+                        DropdownMenuItem(text = { Text(langName(code)) }, onClick = { lang = code; langOpen = false })
+                    }
+                }
+            }
+        }
         item { Knob("Maksimal huruf per subtitle", chars, 16f..84f) { chars = it } }
         item {
             Button({ generate() }, Modifier.fillMaxWidth(), enabled = video != null && !busy) { Text("Buat subtitle") }
@@ -111,7 +125,8 @@ fun App() {
         if (cues.isNotEmpty()) {
             item {
                 Box(Modifier.fillMaxWidth().background(Color(0xFF556070)).padding(12.dp)) {
-                    Image(drawSub(cues[0].text, style, 720).asImageBitmap(), "Pratinjau gaya", Modifier.fillMaxWidth())
+                    val preview = remember(cues[0].text, style) { drawSub(cues[0].text, style, 720).asImageBitmap() }
+                    Image(preview, "Pratinjau gaya", Modifier.fillMaxWidth())
                 }
                 Knob("Ukuran", style.size, 3f..10f) { style = style.copy(size = it) }
                 Knob("Posisi dari bawah (%)", style.y, 0f..80f) { style = style.copy(y = it) }

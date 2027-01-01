@@ -2,3 +2,8 @@ tinyasr/
 .gradle/
 build/
 app/src/main/cpp/lib/
+.idea/
+*.iml
+local.properties
+.kotlin/
+.DS_Store
