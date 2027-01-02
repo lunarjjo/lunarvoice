@@ -1,4 +1,4 @@
-name: APK
+name: Build
 on:
   push:
     branches: [main]
@@ -7,26 +7,171 @@ on:
 permissions:
   contents: write
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
+        with:
+          distribution: temurin
+          java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.9" }
-      - run: bash build-native.sh
-      - run: gradle assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk Lunarvoice.apk
+        with:
+          gradle-version: "8.9"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Build TinyASR and the APK
+        run: |
+          bash build-native.sh
+          gradle assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk Lunarvoice.apk
       - uses: actions/upload-artifact@v4
-        with: { name: Lunarvoice-apk, path: Lunarvoice.apk }
-      - name: Attach APK to release
-        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: Lunarvoice-apk
+          path: Lunarvoice.apk
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests for the desktop CLI
+        run: python3 -m unittest discover -s desktop -p 'test_*.py' -v
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            artifact: lunarvoice-desktop-linux-x64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: lunarvoice-desktop-windows-x64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            artifact: lunarvoice-desktop-macos-arm64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            artifact: lunarvoice-desktop-macos-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build the desktop bridge
+        shell: bash
+        run: |
+          set -e
+          bash desktop/fetch-tinyasr.sh
+          cd desktop
+          cargo build --release --target "${{ matrix.target }}"
+      - name: Package
+        shell: bash
+        run: |
+          set -e
+          BIN=lunarvoice-asr
+          case "${{ matrix.target }}" in *windows*) BIN=lunarvoice-asr.exe ;; esac
+          D="dist/${{ matrix.artifact }}"
+          mkdir -p "$D"
+          cp "desktop/target/${{ matrix.target }}/release/$BIN" "$D/"
+          cp desktop/lunarvoice.py desktop/README.md LICENSE "$D/"
+          if [[ "$BIN" == *.exe ]]; then
+            printf '@echo off\r\npy -3 "%%~dp0lunarvoice.py" %%*\r\n' > "$D/lunarvoice.cmd"
+          else
+            printf '#!/bin/sh\nexec python3 "$(dirname "$0")/lunarvoice.py" "$@"\n' > "$D/lunarvoice"
+            chmod +x "$D/lunarvoice"
+          fi
+          ls -la "$D"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, test, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect release files
+        run: |
+          python3 - <<'PY'
+          import os
+          import shutil
+          import zipfile
+
+          out = "dist"
+          os.makedirs(out, exist_ok=True)
+          for name in sorted(os.listdir("artifacts")):
+              src = os.path.join("artifacts", name)
+              if name == "Lunarvoice-apk":
+                  for root, _, files in os.walk(src):
+                      for f in files:
+                          if f.endswith(".apk"):
+                              shutil.copy(os.path.join(root, f), os.path.join(out, "Lunarvoice.apk"))
+              elif name.startswith("lunarvoice-desktop-"):
+                  unix = "windows" not in name
+                  zp = os.path.join(out, name + ".zip")
+                  with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
+                      for root, _, files in os.walk(src):
+                          for f in sorted(files):
+                              p = os.path.join(root, f)
+                              arc = name + "/" + os.path.relpath(p, src).replace(os.sep, "/")
+                              zi = zipfile.ZipInfo.from_file(p, arc)
+                              if unix:
+                                  mode = 0o755 if f in ("lunarvoice", "lunarvoice-asr") else 0o644
+                                  zi.external_attr = (0o100000 | mode) << 16
+                              zi.compress_type = zipfile.ZIP_DEFLATED
+                              with open(p, "rb") as fh:
+                                  z.writestr(zi, fh.read())
+          print("release files:", sorted(os.listdir(out)))
+          PY
+      - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: Lunarvoice.apk
-          generate_release_notes: true
+          files: dist/*
           body: |
-            Lunarvoice APK (debug-signed, arm64-v8a, Android 8+).
+            ## Lunarvoice 1.1.0
 
-            Install on your phone, then open the app and follow the steps in the [README](https://github.com/lunarjjo/lunarvoice#how-to-use).
+            Offline subtitle generator — now on Android **and** on Windows, macOS and Linux.
+
+            ### Assets
+
+            | File | Platform |
+            |---|---|
+            | `Lunarvoice.apk` | Android 8+, arm64-v8a (debug-signed) |
+            | `lunarvoice-desktop-windows-x64.zip` | Windows 10/11 x64 |
+            | `lunarvoice-desktop-linux-x64.zip` | Linux x64 |
+            | `lunarvoice-desktop-macos-arm64.zip` | macOS Apple Silicon |
+            | `lunarvoice-desktop-macos-x64.zip` | macOS Intel |
+            | `lunarvoice-demo.mp4` | 47-second vertical demo video |
+
+            ### What's new
+
+            - New launcher icon: crescent moon and subtitle bars (adaptive icon on Android 8+).
+            - **Lunarvoice Desktop**: the offline TinyASR pipeline as a command-line app for Windows, macOS and Linux (needs Python 3.8+ and ffmpeg). Exports SRT, VTT, ASS, TXT and JSON, and burns subtitles into a new MP4.
+            - Android app updated to version 1.1 (versionCode 2).
+
+            ### Desktop quick start
+
+            Unpack the ZIP for your platform, then run:
+
+            ```bash
+            python3 lunarvoice.py languages
+            python3 lunarvoice.py transcribe video.mp4 --lang id
+            python3 lunarvoice.py transcribe video.mp4 --lang id --burn video-sub.mp4
+            ```
+
+            On Windows use `py -3 lunarvoice.py ...` or `lunarvoice.cmd ...`.
+
+            ### Android quick start
+
+            Install the APK, pick a video, pick the spoken language, tap **Buat subtitle**, edit and export.
+
+            The first transcription downloads the TinyASR model (~30–38 MiB) from Hugging Face. After that, everything runs offline. See the [README](https://github.com/lunarjjo/lunarvoice#readme) for all options.

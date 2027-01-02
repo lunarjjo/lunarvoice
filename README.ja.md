@@ -2,10 +2,14 @@
 
 [![APK](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml/badge.svg)](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml)
 [![ライセンス](https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-Apache--2.0-blue.svg)](LICENSE)
+[![Demo](https://img.shields.io/badge/demo-47s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4)
+[![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-0B0B12.svg)](https://github.com/lunarjjo/lunarvoice/releases)
 
 Android 向けのオンデバイス字幕生成アプリ。動画を選び、75 言語の音声を端末上で文字起こしし、行を編集してスタイルを整え、SRT・VTT・ASS、または字幕を焼き込んだ MP4 に書き出します。アカウント不要、クラウド不要、API キー不要。
 
 [English](README.md) | [Bahasa Indonesia](README.id.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português](README.pt.md) | [Русский](README.ru.md) | 日本語 | [中文](README.zh-CN.md) | [한국어](README.ko.md) | [हिन्दी](README.hi.md)
+
+**v1.1.0 の新着:** 新しいアイコンと **Lunarvoice Desktop**（Windows / macOS / Linux、Python 3 + ffmpeg の CLI）。[47 秒のデモ動画](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4)、[Releases](https://github.com/lunarjjo/lunarvoice/releases) の ZIP、[デスクトップ README](desktop/README.md) もご覧ください。
 
 ## 機能
 

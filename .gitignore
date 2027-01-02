@@ -7,3 +7,10 @@ app/src/main/cpp/lib/
 local.properties
 .kotlin/
 .DS_Store
+
+desktop/target/
+desktop/lunarvoice-asr
+desktop/lunarvoice-asr.exe
+
+__pycache__/
+*.pyc

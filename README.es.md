@@ -2,10 +2,14 @@
 
 [![APK](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml/badge.svg)](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml)
 [![Licencia](https://img.shields.io/badge/licencia-Apache--2.0-blue.svg)](LICENSE)
+[![Demo](https://img.shields.io/badge/demo-47s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4)
+[![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-0B0B12.svg)](https://github.com/lunarjjo/lunarvoice/releases)
 
 Generador de subtítulos en el dispositivo para Android. Elige un video, transcribe el habla en tu teléfono en 75 idiomas, edita las líneas, aplica un estilo y exporta SRT, VTT, ASS o un MP4 nuevo con subtítulos incrustados. Sin cuenta, sin nube, sin clave de API.
 
 [English](README.md) | [Bahasa Indonesia](README.id.md) | Español | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [中文](README.zh-CN.md) | [한국어](README.ko.md) | [हिन्दी](README.hi.md)
+
+**Novedad v1.1.0:** icono nuevo y **Lunarvoice Desktop** para Windows, macOS y Linux (CLI en Python 3 + ffmpeg). Mira el [video demo de 47 s](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4), descarga los ZIP en [Releases](https://github.com/lunarjjo/lunarvoice/releases) y lee el [README de escritorio](desktop/README.md).
 
 ## Funciones
 

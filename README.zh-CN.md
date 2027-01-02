@@ -2,10 +2,14 @@
 
 [![APK](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml/badge.svg)](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml)
 [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-Apache--2.0-blue.svg)](LICENSE)
+[![Demo](https://img.shields.io/badge/demo-47s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4)
+[![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-0B0B12.svg)](https://github.com/lunarjjo/lunarvoice/releases)
 
 Android 端本地字幕生成器。选择视频，在手机上用 75 种语言转录语音，编辑字幕行、设置样式，然后导出 SRT、VTT、ASS，或带硬字幕的新 MP4。无需账号、无需云端、无需 API 密钥。
 
 [English](README.md) | [Bahasa Indonesia](README.id.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | 中文 | [한국어](README.ko.md) | [हिन्दी](README.hi.md)
+
+**v1.1.0 新内容：** 新图标与 **Lunarvoice Desktop**（Windows、macOS、Linux，Python 3 + ffmpeg 命令行）。观看 [47 秒演示视频](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4)，从 [Releases](https://github.com/lunarjjo/lunarvoice/releases) 下载 ZIP，并阅读[桌面 README](desktop/README.md)。
 
 ## 功能
 
