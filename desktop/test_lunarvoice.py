@@ -137,10 +137,10 @@ class ResolveTests(unittest.TestCase):
 
 
 class ParserTests(unittest.TestCase):
-    def test_transcribe_requires_lang(self):
+    def test_lang_is_optional_for_auto_detect(self):
         parser = lv.build_parser()
-        with self.assertRaises(SystemExit):
-            parser.parse_args(["transcribe", "video.mp4"])
+        args = parser.parse_args(["transcribe", "video.mp4"])
+        self.assertIsNone(args.lang)
 
     def test_transcribe_defaults(self):
         parser = lv.build_parser()
@@ -149,6 +149,17 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(args.size, 5.0)
         self.assertEqual(args.color, "#FFFFFF")
         self.assertIsNone(args.output)
+
+    def test_detection_candidates_one_per_base(self):
+        entries = [
+            {"languages": ["silero-vad", "tinylid"], "model": "x.gz", "version": 10},
+            {"languages": ["en", "ru", "uk"], "model": "a.gz", "version": 10},
+            {"languages": ["uz-Latn", "uz-Cyrl"], "model": "b.gz", "version": 10},
+            {"languages": ["id", "ms"], "model": "c.gz", "version": 10},
+        ]
+        best = lv.resolve(entries, 10)
+        cands = lv.detection_candidates(best)
+        self.assertEqual(cands, ["en", "ru", "uk", "uz-latn", "id", "ms"])
 
 
 if __name__ == "__main__":

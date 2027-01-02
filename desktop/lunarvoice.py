@@ -334,42 +334,99 @@ def cmd_languages(args):
     return 0
 
 
+def detection_candidates(best):
+    """One candidate per base language, in catalog order (default variant first)."""
+    seen = set()
+    out = []
+    for code in best:
+        if code in HELPERS:
+            continue
+        base = code.split("-")[0]
+        if base in seen:
+            continue
+        seen.add(base)
+        out.append(code)
+    return out
+
+
+def detect_language(asr, best, vad_path, pcm, models):
+    entry = best.get("tinylid")
+    if not entry:
+        raise LunarError("the catalog has no tinylid model for language detection.")
+    log("Detecting language...")
+    lid_path = download(entry["model"], models)
+    probe = pcm.with_name("detect.pcm")
+    with open(pcm, "rb") as src, open(probe, "wb") as dst:
+        dst.write(src.read(90 * 16000 * 4))
+    cmd = [asr, "detect", "--model", str(lid_path), "--vad", str(vad_path),
+           "--pcm", str(probe), "--candidates", ",".join(detection_candidates(best))]
+    proc = run(cmd)
+    probe.unlink(missing_ok=True)
+    text = proc.stdout.decode("utf-8", "replace").strip().splitlines()
+    if not text:
+        raise LunarError("language detection returned no answer.")
+    try:
+        result = json.loads(text[-1])
+        lang = str(result["lang"])
+        prob = float(result.get("p", 0.0))
+    except (ValueError, KeyError, TypeError):
+        raise LunarError("language detection returned an unexpected answer.")
+    log(f"Detected language: {lang} (confidence {prob:.0%})")
+    if prob < 0.4:
+        log("warning: low confidence; pass --lang to choose the language yourself")
+    selected = key(lang)
+    if selected not in best:
+        base = selected.split("-")[0]
+        variants = [c for c in best if c not in HELPERS and c.split("-")[0] == base]
+        if not variants:
+            raise LunarError(f"detected language '{lang}' has no model in the catalog; pass --lang.")
+        selected = variants[0]
+    return selected
+
+
 def cmd_transcribe(args):
     if not Path(args.input).is_file():
         raise LunarError(f"input file not found: {args.input}")
-    if not args.lang:
-        raise LunarError("--lang is required (run 'lunarvoice.py languages' to list codes).")
     asr = find_asr()
     lib_version = asr_version(asr)
     entries = fetch_catalog()
     best = resolve(entries, lib_version)
-    lang_key = key(args.lang)
-    if lang_key not in best:
-        known = ", ".join(sorted(c for c in best if c not in HELPERS)[:20])
-        raise LunarError(f"language '{args.lang}' is not in the catalog. Examples: {known} ...")
     if "silero-vad" not in best:
         raise LunarError("the catalog has no silero-vad entry.")
+    if args.lang and args.lang.lower() != "auto":
+        lang = args.lang
+        lang_key = key(lang)
+        if lang_key not in best:
+            known = ", ".join(sorted(c for c in best if c not in HELPERS)[:20])
+            raise LunarError(f"language '{lang}' is not in the catalog. Examples: {known} ...")
+    else:
+        lang = None
 
     models = cache_dir() / "models"
     models.mkdir(parents=True, exist_ok=True)
-    log(f"Language: {args.lang}")
     log("Model: downloading or checking cache...")
-    model_path = download(best[lang_key]["model"], models)
     vad_path = download(best["silero-vad"]["model"], models)
-    log(f"Model ready: {model_path.name}")
 
     work = Path(tempfile.mkdtemp(prefix="lunarvoice-"))
     try:
         pcm = work / "audio.pcm"
         log("Reading audio...")
         extract_audio(args.input, pcm)
+        if lang is None:
+            lang_key = detect_language(asr, best, vad_path, pcm, models)
+            lang = lang_key
+        else:
+            lang_key = key(lang)
+        log(f"Language: {lang}")
+        model_path = download(best[lang_key]["model"], models)
+        log(f"Model ready: {model_path.name}")
         log("Transcribing...")
         cmd = [asr, "transcribe", "--model", str(model_path), "--vad", str(vad_path),
-               "--lang", args.lang, "--pcm", str(pcm), "--beam", str(args.beam),
+               "--lang", lang, "--pcm", str(pcm), "--beam", str(args.beam),
                "--threads", str(args.threads)]
         proc = run(cmd)
         raw = proc.stdout.decode("utf-8", "replace")
-        cues = group_cues(raw, args.lang, args.max_chars)
+        cues = group_cues(raw, lang, args.max_chars)
         if not cues:
             raise LunarError("no speech was recognized. Check the language and that the audio has speech.")
 
@@ -427,7 +484,7 @@ def build_parser():
 
     t = sub.add_parser("transcribe", help="transcribe a video or audio file and export subtitles")
     t.add_argument("input", help="input video or audio file")
-    t.add_argument("--lang", required=True, help="spoken language code, for example id or en")
+    t.add_argument("--lang", help="spoken language code, for example id or en (default: auto-detect)")
     t.add_argument("-o", "--output", help="subtitle output path (default: next to the input file)")
     t.add_argument("--format", choices=["srt", "vtt", "ass", "txt", "json"], help="subtitle format")
     t.add_argument("--burn", metavar="OUT.mp4", help="render a new video with burned-in subtitles")

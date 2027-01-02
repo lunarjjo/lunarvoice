@@ -21,7 +21,7 @@ Tonton **video promo 47 detik** (1080×1920, dengan musik): [`lunarvoice-demo.mp
 ## Fitur
 
 - **Transkripsi offline**: pengenalan suara berjalan sepenuhnya di perangkat memakai [TinyASR](https://github.com/dkaraush/tinyasr), kumpulan model int4 terkuantisasi (sekitar 30–38 MiB per model). Internet hanya dipakai untuk mengunduh model.
-- **75 bahasa**: pilih bahasa ucapan dari katalog model. Bahasa yang memakai model sama berbagi satu unduhan.
+- **75 bahasa**: pilih bahasa ucapan dari katalog model. Bahasa yang memakai model sama berbagi satu unduhan. Di desktop, `transcribe video.mp4` bisa mendeteksi bahasa ucapan otomatis dengan tinylid.
 - **Dua platform dalam satu rilis**: aplikasi Android native (Kotlin + Jetpack Compose) dan aplikasi command-line desktop untuk Windows, macOS, dan Linux (jembatan Rust + skrip Python 3, butuh ffmpeg).
 - **Subtitle bisa diedit**: setiap baris dapat diubah sebelum ekspor, dan batas huruf per baris bisa diatur.
 - **Kontrol gaya**: ukuran, posisi dari bawah, warna, font, tebal, garis tepi, latar kotak, dan kapital. Opsi gaya yang sama berlaku di Android dan CLI desktop.
@@ -62,7 +62,10 @@ Ekstrak ZIP untuk platformmu. Isinya `lunarvoice.py`, binary jembatan `lunarvoic
 # Lihat daftar kode bahasa ucapan
 python3 lunarvoice.py languages
 
-# Transkripsi menjadi SRT di samping file masukan
+# Transkripsi menjadi SRT di samping file masukan (bahasa dideteksi otomatis)
+python3 lunarvoice.py transcribe video.mp4
+
+# Lewati deteksi dan pilih bahasa sendiri
 python3 lunarvoice.py transcribe video.mp4 --lang id
 
 # Format lain: srt, vtt, ass, txt, json
@@ -73,7 +76,7 @@ python3 lunarvoice.py transcribe video.mp4 --lang id --burn video-sub.mp4 \
   --size 6 --pos 10 --color "#FFE14D" --box --caps
 ```
 
-Di Windows, jalankan `py -3 lunarvoice.py ...` atau `lunarvoice.cmd ...`. Saat pertama kali, model ucapan dan model VAD diunduh dari Hugging Face ke folder cache pengguna (`~/.cache/lunarvoice` di Linux, `~/Library/Caches/lunarvoice` di macOS, `%LOCALAPPDATA%\lunarvoice` di Windows). Setelah itu, transkripsi berjalan offline.
+Di Windows, jalankan `py -3 lunarvoice.py ...` atau `lunarvoice.cmd ...`. Tanpa `--lang`, CLI desktop mendeteksi bahasa ucapan dengan tinylid dari 30 detik pertama ucapan dan menampilkan tingkat keyakinannya; berikan `--lang` untuk melewati deteksi. Saat pertama kali, model ucapan, model VAD, dan (untuk deteksi otomatis) model pengenal bahasa diunduh dari Hugging Face ke folder cache pengguna (`~/.cache/lunarvoice` di Linux, `~/Library/Caches/lunarvoice` di macOS, `%LOCALAPPDATA%\lunarvoice` di Windows). Setelah itu, transkripsi berjalan offline.
 
 Opsi gaya: `--max-chars`, `--size`, `--pos`, `--color`, `--font`, `--no-bold`, `--no-outline`, `--box`, `--caps`, `--threads`, `--beam`. Lihat [desktop/README.md](desktop/README.md) untuk daftar lengkap.
 
@@ -143,7 +146,7 @@ Commit TinyASR dipatok di `build-native.sh` dan `desktop/fetch-tinyasr.sh` agar 
 - Android: APK memakai tanda tangan debug; Android bisa menampilkan peringatan saat memasang aplikasi dari sumber tidak dikenal. Hanya `arm64-v8a` yang dibangun.
 - Desktop: butuh Python 3.8+ dan ffmpeg; belum ada antarmuka grafis. Paket Windows/macOS/Linux hanya berupa command-line.
 - Video sangat panjang butuh waktu untuk transkripsi dan render. Jangan matikan layar saat render di Android.
-- Pemilihan bahasa manual: aplikasi tidak menebak bahasa. Pilih bahasa yang dipakai.
+- Pemilihan bahasa: aplikasi Android tidak menebak bahasa, jadi pilih bahasa yang dipakai. CLI desktop bisa mendeteksinya dengan tinylid bila `--lang` tidak diberikan (30 detik pertama ucapan, menampilkan keyakinan; berikan `--lang` untuk memilih sendiri).
 - Ucapan bertumpuk, musik kencang, dan audio bising menurunkan akurasi.
 
 ## Kredit dan lisensi

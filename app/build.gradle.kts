@@ -4,7 +4,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "com.lunarjjo.lunarvoice"
-        minSdk = 26; targetSdk = 35; versionCode = 2; versionName = "1.1"
+        minSdk = 26; targetSdk = 35; versionCode = 3; versionName = "1.2"
         ndk { abiFilters += "arm64-v8a" }
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }

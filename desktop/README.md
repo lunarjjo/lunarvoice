@@ -21,22 +21,30 @@ You also need **ffmpeg** in your PATH (used to read audio and to burn subtitles)
 # 1. List spoken language codes
 python3 lunarvoice.py languages
 
-# 2. Transcribe a video to SRT next to the file
+# 2. Transcribe a video to SRT next to the file (language auto-detected)
+python3 lunarvoice.py transcribe video.mp4
+
+# 3. Choose the language yourself to skip detection
 python3 lunarvoice.py transcribe video.mp4 --lang id
 
-# 3. Export another format
+# 4. Export another format
 python3 lunarvoice.py transcribe video.mp4 --lang en --format vtt -o subs.vtt
 
-# 4. Render a new MP4 with burned-in subtitles
+# 5. Render a new MP4 with burned-in subtitles
 python3 lunarvoice.py transcribe video.mp4 --lang id --burn video-sub.mp4
 ```
 
 On Windows, use `py -3 lunarvoice.py ...` or run `lunarvoice.cmd ...`.
 
-The first run downloads the speech model (about 30–38 MiB) and the VAD model
-(about 2 MiB) from Hugging Face. They are cached in your user cache folder
-(`~/.cache/lunarvoice` on Linux, `~/Library/Caches/lunarvoice` on macOS,
-`%LOCALAPPDATA%\lunarvoice` on Windows). After that, transcription is offline.
+Without `--lang`, Lunarvoice detects the spoken language with tinylid (about
+4 MiB, downloaded once) from the first 30 seconds of speech and prints the
+confidence. Pass `--lang CODE` to skip detection.
+
+The first run downloads the speech model (about 30–38 MiB), the VAD model
+(about 2 MiB) and the language-ID model from Hugging Face. They are cached in
+your user cache folder (`~/.cache/lunarvoice` on Linux,
+`~/Library/Caches/lunarvoice` on macOS, `%LOCALAPPDATA%\lunarvoice` on Windows).
+After that, transcription is offline.
 
 ## Style options
 

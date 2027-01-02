@@ -108,7 +108,7 @@ jobs:
         with:
           files: dist/*
           body: |
-            ## Lunarvoice 1.1.0
+            ## Lunarvoice 1.2.0
 
             Offline subtitle generator — now on Android **and** on Windows, macOS and Linux.
 
@@ -125,9 +125,10 @@ jobs:
 
             ### What's new
 
-            - New launcher icon: crescent moon and subtitle bars (adaptive icon on Android 8+).
+            - **Auto language detection on desktop**: omit `--lang` and Lunarvoice detects the spoken language with tinylid (first 30 seconds of speech) and shows the confidence. Pass `--lang CODE` to override.
             - **Lunarvoice Desktop**: the offline TinyASR pipeline as a command-line app for Windows, macOS and Linux (needs Python 3.8+ and ffmpeg). Exports SRT, VTT, ASS, TXT and JSON, and burns subtitles into a new MP4.
-            - Android app updated to version 1.1 (versionCode 2).
+            - New launcher icon: crescent moon and subtitle bars (adaptive icon on Android 8+).
+            - Android app updated to version 1.2 (versionCode 3).
 
             ### Desktop quick start
 
@@ -135,7 +136,7 @@ jobs:
 
             ```bash
             python3 lunarvoice.py languages
-            python3 lunarvoice.py transcribe video.mp4 --lang id
+            python3 lunarvoice.py transcribe video.mp4
             python3 lunarvoice.py transcribe video.mp4 --lang id --burn video-sub.mp4
             ```
 

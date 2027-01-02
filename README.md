@@ -21,7 +21,7 @@ Watch the **47-second promo video** (1080×1920, with music): [`lunarvoice-demo.
 ## Features
 
 - **Offline transcription**: speech recognition runs fully on the device with [TinyASR](https://github.com/dkaraush/tinyasr), a set of quantized int4 models (about 30–38 MiB each). Internet is used only to download the model.
-- **75 languages**: pick your spoken language from the model catalog. Languages that share a model share one download.
+- **75 languages**: pick your spoken language from the model catalog. Languages that share a model share one download. On desktop, `transcribe video.mp4` can detect the spoken language automatically with tinylid.
 - **Two platforms in one release**: a native Android app (Kotlin + Jetpack Compose) and a desktop command-line app for Windows, macOS and Linux (Rust bridge + Python 3 script, needs ffmpeg).
 - **Editable subtitles**: every cue can be edited before export, and the maximum number of characters per cue is adjustable.
 - **Style controls**: size, position from the bottom, color, font, bold, outline, background box, and uppercase. The same style options work on Android and in the desktop CLI.
@@ -62,7 +62,10 @@ Unpack the ZIP for your platform. It contains `lunarvoice.py`, the `lunarvoice-a
 # List the spoken language codes
 python3 lunarvoice.py languages
 
-# Transcribe to SRT next to the input file
+# Transcribe to SRT next to the input file (language auto-detected)
+python3 lunarvoice.py transcribe video.mp4
+
+# Skip detection and choose the language yourself
 python3 lunarvoice.py transcribe video.mp4 --lang id
 
 # Other formats: srt, vtt, ass, txt, json
@@ -73,7 +76,7 @@ python3 lunarvoice.py transcribe video.mp4 --lang id --burn video-sub.mp4 \
   --size 6 --pos 10 --color "#FFE14D" --box --caps
 ```
 
-On Windows, run `py -3 lunarvoice.py ...` or `lunarvoice.cmd ...`. The first run downloads the speech model and the VAD model from Hugging Face into your user cache folder (`~/.cache/lunarvoice` on Linux, `~/Library/Caches/lunarvoice` on macOS, `%LOCALAPPDATA%\lunarvoice` on Windows). After that, transcription is offline.
+On Windows, run `py -3 lunarvoice.py ...` or `lunarvoice.cmd ...`. Without `--lang`, the desktop CLI detects the spoken language with tinylid from the first 30 seconds of speech and prints the confidence; pass `--lang` to skip detection. The first run downloads the speech model, the VAD model and (for auto-detect) the tiny language-ID model from Hugging Face into your user cache folder (`~/.cache/lunarvoice` on Linux, `~/Library/Caches/lunarvoice` on macOS, `%LOCALAPPDATA%\lunarvoice` on Windows). After that, transcription is offline.
 
 Style options: `--max-chars`, `--size`, `--pos`, `--color`, `--font`, `--no-bold`, `--no-outline`, `--box`, `--caps`, `--threads`, `--beam`. See [desktop/README.md](desktop/README.md) for the full list.
 
@@ -143,7 +146,7 @@ The TinyASR commit is pinned in `build-native.sh` and `desktop/fetch-tinyasr.sh`
 - Android: debug-signed APK; Android may warn about installing apps from unknown sources. Only `arm64-v8a` is built.
 - Desktop: needs Python 3.8+ and ffmpeg; there is no graphical interface yet. Windows/macOS/Linux packages are command-line only.
 - Very long videos take time to transcribe and to render. Keep the screen on during Android render.
-- Language detection is manual: the app never guesses the language. Pick the language you speak.
+- Language detection: the Android app never guesses the language, so pick the language you speak. The desktop CLI can detect it with tinylid when `--lang` is omitted (first 30 seconds of speech, prints confidence; pass `--lang` to override).
 - Overlapping speech, heavy music, and very noisy audio reduce accuracy.
 
 ## Credits and license

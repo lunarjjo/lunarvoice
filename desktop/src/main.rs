@@ -4,9 +4,11 @@
 //!   lunarvoice-asr version
 //!   lunarvoice-asr transcribe --model FILE --vad FILE --lang CODE --pcm FILE
 //!                             [--threads N] [--beam N] [--para FILE]
+//!   lunarvoice-asr detect --model FILE --vad FILE --pcm FILE [--candidates "en,id,..."]
 //!
 //! The PCM file is raw mono float32 little-endian at 16 kHz in [-1, 1].
 //! Output is one JSON array of word objects per line, like the Android app.
+//! `detect` prints one JSON object: {"lang":"en","p":0.9312}.
 
 extern crate tinyasr;
 
@@ -24,6 +26,11 @@ struct Models {
 
 #[repr(C)]
 struct TFile {
+    _private: [u8; 0],
+}
+
+#[repr(C)]
+struct Lid {
     _private: [u8; 0],
 }
 
@@ -55,6 +62,18 @@ extern "C" {
     fn tinyasr_file_progress(f: *const TFile) -> c_float;
     fn tinyasr_file_free(f: *mut TFile);
     fn tinyasr_free(m: *mut Models);
+    fn tinylid_load(model: *const u8, len: usize) -> *mut Lid;
+    fn tinylid_free(m: *mut Lid);
+    fn tinylid_set_vad(m: *mut Lid, data: *const u8, len: usize) -> i32;
+    fn tinylid_detect(
+        m: *const Lid,
+        audio: *const c_float,
+        n: usize,
+        candidates: *const c_char,
+        lang_out: *mut c_char,
+        lang_len: usize,
+        p_out: *mut c_float,
+    ) -> i32;
 }
 
 const CHUNK: usize = 4096;
@@ -74,9 +93,11 @@ fn usage() -> ExitCode {
          Usage:\n\
          \x20 lunarvoice-asr version\n\
          \x20 lunarvoice-asr transcribe --model FILE --vad FILE --lang CODE --pcm FILE\n\
-         \x20                          [--threads N] [--beam N] [--para FILE]\n\n\
+         \x20                          [--threads N] [--beam N] [--para FILE]\n\
+         \x20 lunarvoice-asr detect --model FILE --vad FILE --pcm FILE [--candidates LIST]\n\n\
          The PCM file must be mono float32 little-endian at 16 kHz in [-1, 1].\n\
-         Output: one JSON array of words per line on stdout."
+         transcribe prints one JSON array of words per line.\n\
+         detect prints one JSON object with the detected language and probability."
     );
     ExitCode::from(2)
 }
@@ -246,6 +267,111 @@ fn transcribe(args: &[String]) -> ExitCode {
     }
 }
 
+fn pcm_from_file(path: &str) -> Result<Vec<f32>, String> {
+    let bytes = std::fs::read(path).map_err(|e| format!("cannot read {path}: {e}"))?;
+    let mut out = Vec::with_capacity(bytes.len() / 4);
+    for chunk in bytes.chunks_exact(4) {
+        out.push(f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]));
+    }
+    Ok(out)
+}
+
+fn detect(args: &[String]) -> ExitCode {
+    let mut model = None;
+    let mut vad = None;
+    let mut pcm = None;
+    let mut candidates: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        let key = args[i].as_str();
+        let mut value = || -> Option<String> {
+            if i + 1 < args.len() {
+                i += 1;
+                Some(args[i].clone())
+            } else {
+                None
+            }
+        };
+        match key {
+            "--model" => model = value(),
+            "--vad" => vad = value(),
+            "--pcm" => pcm = value(),
+            "--candidates" => candidates = value(),
+            "-h" | "--help" => return usage(),
+            other => {
+                eprintln!("unknown option: {other}");
+                return usage();
+            }
+        }
+        i += 1;
+    }
+    let (Some(model), Some(vad), Some(pcm)) = (model, vad, pcm) else {
+        eprintln!("detect needs --model, --vad and --pcm");
+        return usage();
+    };
+
+    let model_bytes = match std::fs::read(&model) {
+        Ok(v) if !v.is_empty() => v,
+        Ok(_) => return fail(&format!("language model is empty: {model}")),
+        Err(e) => return fail(&format!("cannot read {model}: {e}")),
+    };
+    let m = unsafe { tinylid_load(model_bytes.as_ptr(), model_bytes.len()) };
+    if m.is_null() {
+        return fail("cannot load the tinylid language model");
+    }
+    if let Ok(vad_bytes) = std::fs::read(&vad) {
+        if unsafe { tinylid_set_vad(m, vad_bytes.as_ptr(), vad_bytes.len()) } != 0 {
+            eprintln!("warning: VAD not loaded; detecting on the raw audio");
+        }
+    } else {
+        eprintln!("warning: VAD file not readable; detecting on the raw audio");
+    }
+    let audio = match pcm_from_file(&pcm) {
+        Ok(v) => v,
+        Err(e) => {
+            unsafe { tinylid_free(m) };
+            return fail(&e);
+        }
+    };
+    if audio.is_empty() {
+        unsafe { tinylid_free(m) };
+        return fail("the PCM file is empty");
+    }
+
+    let cand = candidates.unwrap_or_default();
+    let c_cand = match CString::new(cand.as_bytes()) {
+        Ok(v) => v,
+        Err(_) => {
+            unsafe { tinylid_free(m) };
+            return fail("candidates contain a null byte");
+        }
+    };
+    let mut lang_buf = [0 as c_char; 32];
+    let mut p: f32 = 0.0;
+    let rc = unsafe {
+        tinylid_detect(
+            m,
+            audio.as_ptr(),
+            audio.len(),
+            c_cand.as_ptr(),
+            lang_buf.as_mut_ptr(),
+            lang_buf.len(),
+            &mut p,
+        )
+    };
+    unsafe { tinylid_free(m) };
+    match rc {
+        1 => {
+            let lang = unsafe { CStr::from_ptr(lang_buf.as_ptr()) }.to_string_lossy();
+            let p = if p.is_finite() { p.clamp(0.0, 1.0) } else { 0.0 };
+            println!("{{\"lang\":\"{}\",\"p\":{:.4}}}", lang, p);
+            ExitCode::SUCCESS
+        }
+        0 => fail("no language was detected (no speech, or none of the candidates is known)"),
+        _ => fail("language detection failed"),
+    }
+}
+
 fn fail(msg: &str) -> ExitCode {
     eprintln!("error: {msg}");
     ExitCode::from(1)
@@ -259,6 +385,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Some("transcribe") => transcribe(&args[1..]),
+        Some("detect") => detect(&args[1..]),
         Some("-h") | Some("--help") | Some("help") => usage(),
         Some(other) => {
             eprintln!("unknown command: {other}");
