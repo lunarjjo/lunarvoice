@@ -14,3 +14,5 @@ desktop/lunarvoice-asr.exe
 
 __pycache__/
 *.pyc
+
+dist/

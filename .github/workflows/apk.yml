@@ -44,51 +44,35 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            artifact: lunarvoice-desktop-linux-x64
+            targets: x86_64-unknown-linux-gnu
+            slug: linux
           - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            artifact: lunarvoice-desktop-windows-x64
+            targets: x86_64-pc-windows-msvc
+            slug: windows
           - os: macos-latest
-            target: aarch64-apple-darwin
-            artifact: lunarvoice-desktop-macos-arm64
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            artifact: lunarvoice-desktop-macos-x64
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+            slug: macos
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-      - name: Build the desktop bridge
+      - name: Build and package the desktop bridge
         shell: bash
         run: |
           set -e
           bash desktop/fetch-tinyasr.sh
-          cd desktop
-          cargo build --release --target "${{ matrix.target }}"
-      - name: Package
-        shell: bash
-        run: |
-          set -e
-          BIN=lunarvoice-asr
-          case "${{ matrix.target }}" in *windows*) BIN=lunarvoice-asr.exe ;; esac
-          D="dist/${{ matrix.artifact }}"
-          mkdir -p "$D"
-          cp "desktop/target/${{ matrix.target }}/release/$BIN" "$D/"
-          cp desktop/lunarvoice.py desktop/README.md LICENSE "$D/"
-          if [[ "$BIN" == *.exe ]]; then
-            printf '@echo off\r\npy -3 "%%~dp0lunarvoice.py" %%*\r\n' > "$D/lunarvoice.cmd"
-          else
-            printf '#!/bin/sh\nexec python3 "$(dirname "$0")/lunarvoice.py" "$@"\n' > "$D/lunarvoice"
-            chmod +x "$D/lunarvoice"
-          fi
-          ls -la "$D"
+          PY=python3
+          command -v python3 >/dev/null 2>&1 || PY=python
+          for T in ${{ matrix.targets }}; do
+            rustup target add "$T"
+            (cd desktop && cargo build --release --target "$T")
+            "$PY" desktop/package.py "$T" dist
+          done
+          ls -la dist
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
-          path: dist/${{ matrix.artifact }}
+          name: desktop-${{ matrix.slug }}
+          path: dist/*.zip
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -110,26 +94,13 @@ jobs:
           os.makedirs(out, exist_ok=True)
           for name in sorted(os.listdir("artifacts")):
               src = os.path.join("artifacts", name)
-              if name == "Lunarvoice-apk":
-                  for root, _, files in os.walk(src):
-                      for f in files:
-                          if f.endswith(".apk"):
-                              shutil.copy(os.path.join(root, f), os.path.join(out, "Lunarvoice.apk"))
-              elif name.startswith("lunarvoice-desktop-"):
-                  unix = "windows" not in name
-                  zp = os.path.join(out, name + ".zip")
-                  with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
-                      for root, _, files in os.walk(src):
-                          for f in sorted(files):
-                              p = os.path.join(root, f)
-                              arc = name + "/" + os.path.relpath(p, src).replace(os.sep, "/")
-                              zi = zipfile.ZipInfo.from_file(p, arc)
-                              if unix:
-                                  mode = 0o755 if f in ("lunarvoice", "lunarvoice-asr") else 0o644
-                                  zi.external_attr = (0o100000 | mode) << 16
-                              zi.compress_type = zipfile.ZIP_DEFLATED
-                              with open(p, "rb") as fh:
-                                  z.writestr(zi, fh.read())
+              for root, _, files in os.walk(src):
+                  for f in sorted(files):
+                      p = os.path.join(root, f)
+                      if f.endswith(".apk"):
+                          shutil.copy(p, os.path.join(out, "Lunarvoice.apk"))
+                      elif f.endswith(".zip"):
+                          shutil.copy(p, os.path.join(out, f))
           print("release files:", sorted(os.listdir(out)))
           PY
       - name: Publish release
