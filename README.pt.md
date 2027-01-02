@@ -2,14 +2,14 @@
 
 [![APK](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml/badge.svg)](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](LICENSE)
-[![Demo](https://img.shields.io/badge/demo-47s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4)
+[![Demo](https://img.shields.io/badge/demo-47s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4)
 [![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-0B0B12.svg)](https://github.com/lunarjjo/lunarvoice/releases)
 
 Gerador de legendas no dispositivo para Android. Escolha um vídeo, transcreva a fala no celular em 75 idiomas, edite as linhas, aplique um estilo e exporte SRT, VTT, ASS ou um novo MP4 com legendas gravadas. Sem conta, sem nuvem, sem chave de API.
 
 [English](README.md) | [Bahasa Indonesia](README.id.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | Português | [Русский](README.ru.md) | [日本語](README.ja.md) | [中文](README.zh-CN.md) | [한국어](README.ko.md) | [हिन्दी](README.hi.md)
 
-**Novo na v1.1.0:** ícone novo e **Lunarvoice Desktop** para Windows, macOS e Linux (CLI em Python 3 + ffmpeg). Assista ao [vídeo demo de 47 s](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4), baixe os ZIPs em [Releases](https://github.com/lunarjjo/lunarvoice/releases) e veja o [README desktop](desktop/README.md).
+**Novo na v1.1.0:** ícone novo e **Lunarvoice Desktop** para Windows, macOS e Linux (CLI em Python 3 + ffmpeg). Assista ao [vídeo demo de 47 s](https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4), baixe os ZIPs em [Releases](https://github.com/lunarjjo/lunarvoice/releases) e veja o [README desktop](desktop/README.md).
 
 ## Recursos
 

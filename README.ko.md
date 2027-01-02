@@ -2,14 +2,14 @@
 
 [![APK](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml/badge.svg)](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml)
 [![라이선스](https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EC%84%A0%EC%8A%A4-Apache--2.0-blue.svg)](LICENSE)
-[![Demo](https://img.shields.io/badge/demo-47s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4)
+[![Demo](https://img.shields.io/badge/demo-47s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4)
 [![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-0B0B12.svg)](https://github.com/lunarjjo/lunarvoice/releases)
 
 Android용 온디바이스 자막 생성기. 동영상을 고르고 75개 언어로 휴대폰에서 음성을 받아쓰고, 줄을 편집하고, 스타일을 정한 뒤 SRT, VTT, ASS 또는 자막이 입혀진 MP4로 내보냅니다. 계정, 클라우드, API 키가 필요 없습니다.
 
 [English](README.md) | [Bahasa Indonesia](README.id.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [中文](README.zh-CN.md) | 한국어 | [हिन्दी](README.hi.md)
 
-**v1.1.0 새 소식:** 새 아이콘과 **Lunarvoice Desktop**(Windows, macOS, Linux, Python 3 + ffmpeg CLI)이 추가되었습니다. [47초 데모 영상](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4), [Releases](https://github.com/lunarjjo/lunarvoice/releases)의 ZIP, [데스크톱 README](desktop/README.md)를 확인하세요.
+**v1.1.0 새 소식:** 새 아이콘과 **Lunarvoice Desktop**(Windows, macOS, Linux, Python 3 + ffmpeg CLI)이 추가되었습니다. [47초 데모 영상](https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4), [Releases](https://github.com/lunarjjo/lunarvoice/releases)의 ZIP, [데스크톱 README](desktop/README.md)를 확인하세요.
 
 ## 기능
 

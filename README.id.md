@@ -8,7 +8,7 @@
 [![Lisensi](https://img.shields.io/badge/lisensi-Apache--2.0-blue.svg)](LICENSE)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-brightgreen.svg)
 ![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-0B0B12.svg)
-[![Demo](https://img.shields.io/badge/demo-tonton%20video%2047%20detik-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4)
+[![Demo](https://img.shields.io/badge/demo-tonton%20video%2047%20detik-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4)
 
 Pembuat subtitle offline untuk **Android, Windows, macOS, dan Linux**. Pilih video, transkripsi ucapan di perangkatmu dalam 75 bahasa, edit teksnya, atur gayanya, lalu ekspor SRT, VTT, ASS, atau MP4 baru dengan subtitle tertanam. Tanpa akun, tanpa cloud, tanpa API key.
 
@@ -16,7 +16,13 @@ Pembuat subtitle offline untuk **Android, Windows, macOS, dan Linux**. Pilih vid
 
 ## Demo
 
-Tonton **video promo 47 detik** (1080×1920, dengan musik): [`lunarvoice-demo.mp4`](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4).
+<p align="center">
+  <a href="https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4">
+    <img src="assets/demo.gif" width="250" alt="Promo Lunarvoice: subtitle video apa pun, offline">
+  </a>
+</p>
+
+Tonton **video promo 47 detik** (1080×1920, dengan musik): [`lunarvoice-demo.mp4`](https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4).
 
 ## Fitur
 

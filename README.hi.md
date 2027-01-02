@@ -2,14 +2,14 @@
 
 [![APK](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml/badge.svg)](https://github.com/lunarjjo/lunarvoice/actions/workflows/apk.yml)
 [![लाइसेंस](https://img.shields.io/badge/%E0%A4%B2%E0%A4%BE%E0%A4%87%E0%A4%B8%E0%A5%87%E0%A4%82%E0%A4%B8-Apache--2.0-blue.svg)](LICENSE)
-[![Demo](https://img.shields.io/badge/demo-47s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4)
+[![Demo](https://img.shields.io/badge/demo-47s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4)
 [![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-0B0B12.svg)](https://github.com/lunarjjo/lunarvoice/releases)
 
 Android के लिए डिवाइस पर चलने वाला सबटाइटल जनरेटर। वीडियो चुनें, फ़ोन पर 75 भाषाओं में बोली का ट्रांसक्रिप्शन करें, पंक्तियाँ बदलें, स्टाइल चुनें और SRT, VTT, ASS या सबटाइटल वाला नया MP4 एक्सपोर्ट करें। खाता नहीं, क्लाउड नहीं, API कुंजी नहीं।
 
 [English](README.md) | [Bahasa Indonesia](README.id.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [中文](README.zh-CN.md) | [한국어](README.ko.md) | हिन्दी
 
-**v1.1.0 में नया:** नया आइकन और **Lunarvoice Desktop** (Windows, macOS, Linux, Python 3 + ffmpeg CLI)। [47 सेकंड का डेमो वीडियो](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4), [Releases](https://github.com/lunarjjo/lunarvoice/releases) की ZIP फ़ाइलें और [डेस्कटॉप README](desktop/README.md) देखें।
+**v1.1.0 में नया:** नया आइकन और **Lunarvoice Desktop** (Windows, macOS, Linux, Python 3 + ffmpeg CLI)। [47 सेकंड का डेमो वीडियो](https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4), [Releases](https://github.com/lunarjjo/lunarvoice/releases) की ZIP फ़ाइलें और [डेस्कटॉप README](desktop/README.md) देखें।
 
 ## विशेषताएँ
 

@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-brightgreen.svg)
 ![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-0B0B12.svg)
-[![Demo](https://img.shields.io/badge/demo-watch%20the%2047s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4)
+[![Demo](https://img.shields.io/badge/demo-watch%20the%2047s%20video-FF1F3D.svg)](https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4)
 
 Offline subtitle generator for **Android, Windows, macOS and Linux**. Pick a video, transcribe the speech on your device in 75 languages, edit the lines, style them, and export SRT, VTT, ASS, or an MP4 with burned-in subtitles. No account, no cloud, no API key.
 
@@ -16,7 +16,13 @@ English | [Bahasa Indonesia](README.id.md) | [Español](README.es.md) | [França
 
 ## Demo
 
-Watch the **47-second promo video** (1080×1920, with music): [`lunarvoice-demo.mp4`](https://github.com/lunarjjo/lunarvoice/releases/download/v1.1.0/lunarvoice-demo.mp4).
+<p align="center">
+  <a href="https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4">
+    <img src="assets/demo.gif" width="250" alt="Lunarvoice promo: subtitle any video, offline">
+  </a>
+</p>
+
+Watch the **47-second promo video** (1080×1920, with music): [`lunarvoice-demo.mp4`](https://github.com/lunarjjo/lunarvoice/releases/download/v1.2.0/lunarvoice-demo.mp4).
 
 ## Features
 
