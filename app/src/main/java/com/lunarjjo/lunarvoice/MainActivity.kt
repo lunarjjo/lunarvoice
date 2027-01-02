@@ -78,19 +78,33 @@ fun App() {
     fun generate() = scope.launch {
         busy = true
         try {
-            val result = withContext(Dispatchers.IO) {
+            val (detectedLang, result) = withContext(Dispatchers.IO) {
                 status = "Menyiapkan model…"
                 val cat = catalog(ctx.filesDir)
-                val model = fetch(ctx.filesDir, cat[lang] ?: error("Bahasa tidak tersedia"))
                 val vad = fetch(ctx.filesDir, cat.getValue("silero-vad"))
                 val pcm = File(ctx.cacheDir, "audio.pcm")
                 status = "Membaca audio…"
                 extractAudio(ctx, video!!, pcm)
+                val chosen = if (lang == "auto") {
+                    status = "Mendeteksi bahasa…"
+                    val lid = fetch(ctx.filesDir, cat.getValue("tinylid"))
+                    val candidates = cat.keys
+                        .filter { it !in listOf("silero-vad", "tinylid", "tinypar") }
+                        .map { it.substringBefore("-") }.distinct().joinToString(",")
+                    val answer = Asr.detect(lid.path, vad.path, candidates, pcm.path)
+                        ?: error("Bahasa tidak terdeteksi; pilih bahasa secara manual")
+                    val code = answer.substringBefore("|")
+                    cat.keys.firstOrNull { it.equals(code, true) }
+                        ?: cat.keys.firstOrNull { it.substringBefore("-").equals(code.substringBefore("-"), true) }
+                        ?: error("Bahasa $code tidak tersedia")
+                } else lang
+                val model = fetch(ctx.filesDir, cat[chosen] ?: error("Bahasa tidak tersedia"))
                 status = "Mentranskripsi…"
-                val raw = Asr.run(model.path, vad.path, lang, pcm.path).decodeToString()
+                val raw = Asr.run(model.path, vad.path, chosen, pcm.path).decodeToString()
                 pcm.delete()
-                cues(raw, lang, chars.toInt())
+                chosen to cues(raw, chosen, chars.toInt())
             }
+            lang = detectedLang
             cues.clear(); cues.addAll(result)
             status = "${cues.size} baris subtitle"
         } catch (e: Exception) { status = "Gagal: ${e.message}" }
@@ -108,8 +122,11 @@ fun App() {
         item {
             Text("Bahasa ucapan")
             Box {
-                OutlinedButton({ langOpen = true }, enabled = !busy) { Text(langName(lang)) }
+                OutlinedButton({ langOpen = true }, enabled = !busy) {
+                    Text(if (lang == "auto") "Deteksi otomatis" else langName(lang))
+                }
                 DropdownMenu(expanded = langOpen, onDismissRequest = { langOpen = false }) {
+                    DropdownMenuItem(text = { Text("Deteksi otomatis") }, onClick = { lang = "auto"; langOpen = false })
                     langs.forEach { code ->
                         DropdownMenuItem(text = { Text(langName(code)) }, onClick = { lang = code; langOpen = false })
                     }

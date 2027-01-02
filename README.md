@@ -27,7 +27,7 @@ Watch the **47-second promo video** (1080×1920, with music): [`lunarvoice-demo.
 ## Features
 
 - **Offline transcription**: speech recognition runs fully on the device with [TinyASR](https://github.com/dkaraush/tinyasr), a set of quantized int4 models (about 30–38 MiB each). Internet is used only to download the model.
-- **75 languages**: pick your spoken language from the model catalog. Languages that share a model share one download. On desktop, `transcribe video.mp4` can detect the spoken language automatically with tinylid.
+- **75 languages**: pick your spoken language from the model catalog. Languages that share a model share one download. Both Android (**Deteksi otomatis** in the language menu) and the desktop CLI (omit `--lang`) can detect the spoken language automatically with tinylid.
 - **Two platforms in one release**: a native Android app (Kotlin + Jetpack Compose) and a desktop command-line app for Windows, macOS and Linux (Rust bridge + Python 3 script, needs ffmpeg).
 - **Editable subtitles**: every cue can be edited before export, and the maximum number of characters per cue is adjustable.
 - **Style controls**: size, position from the bottom, color, font, bold, outline, background box, and uppercase. The same style options work on Android and in the desktop CLI.
@@ -54,7 +54,7 @@ The APK is also available as the artifact `Lunarvoice-apk` from the latest [Acti
 
 1. Install the APK. The launcher shows the Lunarvoice icon: a crescent moon and three subtitle bars.
 2. Tap **Pilih video** and choose a video with speech.
-3. Pick the **spoken language**. The first run downloads the model (Wi-Fi is recommended).
+3. Pick the **spoken language**, or choose **Deteksi otomatis** to let the app detect it with tinylid. The first run downloads the model (Wi-Fi is recommended).
 4. Set **Maksimal huruf per subtitle** (maximum characters per cue) and tap **Buat subtitle**.
 5. Edit any line if needed, adjust the style, and export **SRT**, **VTT**, **ASS**, or tap **Render video dengan subtitle** to get an MP4 with burned-in subtitles.
 
@@ -159,7 +159,7 @@ The TinyASR commit is pinned in `build-native.sh` and `desktop/fetch-tinyasr.sh`
 - Android: debug-signed APK; Android may warn about installing apps from unknown sources. Only `arm64-v8a` is built.
 - Desktop: needs Python 3.8+ and ffmpeg; there is no graphical interface yet. Windows/macOS/Linux packages are command-line only.
 - Very long videos take time to transcribe and to render. Keep the screen on during Android render.
-- Language detection: the Android app never guesses the language, so pick the language you speak. The desktop CLI can detect it with tinylid when `--lang` is omitted (first 30 seconds of speech, prints confidence; pass `--lang` to override).
+- Language detection is optional: choose **Deteksi otomatis** on Android or omit `--lang` on desktop to let tinylid detect the language from the first 30 seconds of speech (the desktop CLI prints the confidence). You can always pick the language yourself.
 - Overlapping speech, heavy music, and very noisy audio reduce accuracy.
 
 ## Credits and license

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "tinyasr.h"
+#include "tinylid.h"
 
 typedef struct { char *p; size_t n; } Buf;
 static void drain(tinyasr_file *f, Buf *b) {
@@ -41,4 +42,59 @@ JNIEXPORT jbyteArray JNICALL Java_com_lunarjjo_lunarvoice_Asr_run(JNIEnv *e, job
     (*e)->ReleaseStringUTFChars(e, jm, m); (*e)->ReleaseStringUTFChars(e, jv, v);
     (*e)->ReleaseStringUTFChars(e, jl, l); (*e)->ReleaseStringUTFChars(e, ja, a);
     return r;
+}
+
+static unsigned char *slurp(const char *path, size_t *len) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return NULL;
+    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
+    long n = ftell(f);
+    if (n <= 0) { fclose(f); return NULL; }
+    if (fseek(f, 0, SEEK_SET) != 0) { fclose(f); return NULL; }
+    unsigned char *buf = malloc((size_t)n);
+    if (buf && fread(buf, 1, (size_t)n, f) != (size_t)n) { free(buf); buf = NULL; }
+    fclose(f);
+    if (buf) *len = (size_t)n;
+    return buf;
+}
+
+/* Spoken language detection with tinylid. Returns "<code>|<probability>" or NULL. */
+JNIEXPORT jstring JNICALL Java_com_lunarjjo_lunarvoice_Asr_detect(JNIEnv *e, jobject o, jstring jl, jstring jv, jstring jc, jstring ja) {
+    (void)o;
+    const char *lp = STR(jl), *vp = STR(jv), *cp = STR(jc), *ap = STR(ja);
+    size_t lm = 0, vm = 0;
+    unsigned char *lm_buf = slurp(lp, &lm);
+    unsigned char *vm_buf = slurp(vp, &vm);
+    jstring result = NULL;
+    if (lm_buf && vm_buf) {
+        TinylidModel *m = tinylid_load(lm_buf, lm);
+        if (m) {
+            tinylid_set_vad(m, vm_buf, vm);
+            FILE *in = fopen(ap, "rb");
+            float *pcm = NULL;
+            size_t n = 0;
+            if (in) {
+                size_t cap = 16000 * 90;
+                pcm = malloc(cap * sizeof(float));
+                if (pcm) n = fread(pcm, sizeof(float), cap, in);
+                fclose(in);
+            }
+            if (pcm && n > 0) {
+                char lang[32];
+                float p = 0;
+                if (tinylid_detect(m, pcm, n, cp, lang, sizeof lang, &p) == 1) {
+                    char out[96];
+                    snprintf(out, sizeof out, "%s|%.4f", lang, (double)p);
+                    result = (*e)->NewStringUTF(e, out);
+                }
+            }
+            free(pcm);
+            tinylid_free(m);
+        }
+    }
+    free(lm_buf);
+    free(vm_buf);
+    (*e)->ReleaseStringUTFChars(e, jl, lp); (*e)->ReleaseStringUTFChars(e, jv, vp);
+    (*e)->ReleaseStringUTFChars(e, jc, cp); (*e)->ReleaseStringUTFChars(e, ja, ap);
+    return result;
 }

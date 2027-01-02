@@ -22,6 +22,8 @@ import java.util.zip.GZIPInputStream
 object Asr {
     init { System.loadLibrary("lunar") }
     external fun run(model: String, vad: String, lang: String, pcm: String): ByteArray
+    /** Returns "<lang>|<probability>" or null when nothing was detected. */
+    external fun detect(lid: String, vad: String, candidates: String, pcm: String): String?
 }
 
 data class Cue(val start: Double, val end: Double, val text: String)

@@ -27,7 +27,7 @@ Tonton **video promo 47 detik** (1080×1920, dengan musik): [`lunarvoice-demo.mp
 ## Fitur
 
 - **Transkripsi offline**: pengenalan suara berjalan sepenuhnya di perangkat memakai [TinyASR](https://github.com/dkaraush/tinyasr), kumpulan model int4 terkuantisasi (sekitar 30–38 MiB per model). Internet hanya dipakai untuk mengunduh model.
-- **75 bahasa**: pilih bahasa ucapan dari katalog model. Bahasa yang memakai model sama berbagi satu unduhan. Di desktop, `transcribe video.mp4` bisa mendeteksi bahasa ucapan otomatis dengan tinylid.
+- **75 bahasa**: pilih bahasa ucapan dari katalog model. Bahasa yang memakai model sama berbagi satu unduhan. Android (**Deteksi otomatis** di menu bahasa) dan CLI desktop (tanpa `--lang`) bisa mendeteksi bahasa ucapan otomatis dengan tinylid.
 - **Dua platform dalam satu rilis**: aplikasi Android native (Kotlin + Jetpack Compose) dan aplikasi command-line desktop untuk Windows, macOS, dan Linux (jembatan Rust + skrip Python 3, butuh ffmpeg).
 - **Subtitle bisa diedit**: setiap baris dapat diubah sebelum ekspor, dan batas huruf per baris bisa diatur.
 - **Kontrol gaya**: ukuran, posisi dari bawah, warna, font, tebal, garis tepi, latar kotak, dan kapital. Opsi gaya yang sama berlaku di Android dan CLI desktop.
@@ -54,7 +54,7 @@ APK juga tersedia sebagai artifact `Lunarvoice-apk` dari [Actions](https://githu
 
 1. Pasang APK. Launcher menampilkan ikon Lunarvoice: bulan sabit dan tiga baris subtitle.
 2. Ketuk **Pilih video** dan pilih video yang ada ucapannya.
-3. Pilih **bahasa ucapan**. Saat pertama kali, model diunduh (sebaiknya lewat Wi-Fi).
+3. Pilih **bahasa ucapan**, atau pilih **Deteksi otomatis** agar aplikasi mendeteksinya dengan tinylid. Saat pertama kali, model diunduh (sebaiknya lewat Wi-Fi).
 4. Atur **Maksimal huruf per subtitle**, lalu ketuk **Buat subtitle**.
 5. Edit baris bila perlu, atur gaya, lalu ekspor **SRT**, **VTT**, **ASS**, atau ketuk **Render video dengan subtitle** untuk mendapat MP4 dengan subtitle tertanam.
 
@@ -159,7 +159,7 @@ Commit TinyASR dipatok di `build-native.sh` dan `desktop/fetch-tinyasr.sh` agar 
 - Android: APK memakai tanda tangan debug; Android bisa menampilkan peringatan saat memasang aplikasi dari sumber tidak dikenal. Hanya `arm64-v8a` yang dibangun.
 - Desktop: butuh Python 3.8+ dan ffmpeg; belum ada antarmuka grafis. Paket Windows/macOS/Linux hanya berupa command-line.
 - Video sangat panjang butuh waktu untuk transkripsi dan render. Jangan matikan layar saat render di Android.
-- Pemilihan bahasa: aplikasi Android tidak menebak bahasa, jadi pilih bahasa yang dipakai. CLI desktop bisa mendeteksinya dengan tinylid bila `--lang` tidak diberikan (30 detik pertama ucapan, menampilkan keyakinan; berikan `--lang` untuk memilih sendiri).
+- Deteksi bahasa bersifat opsional: pilih **Deteksi otomatis** di Android atau kosongkan `--lang` di desktop agar tinylid mendeteksi bahasa dari 30 detik pertama ucapan (CLI desktop menampilkan tingkat keyakinannya). Kamu selalu bisa memilih bahasa sendiri.
 - Ucapan bertumpuk, musik kencang, dan audio bising menurunkan akurasi.
 
 ## Kredit dan lisensi
