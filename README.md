@@ -62,7 +62,14 @@ Tip: tap the **Lunarvoice** title 5 times to see the credit.
 
 ## Desktop: how to use
 
-Unpack the ZIP for your platform. It contains `lunarvoice.py`, the `lunarvoice-asr` bridge binary, a short launcher (`lunarvoice` or `lunarvoice.cmd`), and the [desktop README](desktop/README.md).
+Quick install on Linux x64 or macOS (needs `curl`, `unzip`, Python 3.8+ and ffmpeg):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lunarjjo/lunarvoice/main/desktop/install.sh | sh
+lunarvoice transcribe video.mp4
+```
+
+The installer downloads the latest release ZIP for your platform and puts the `lunarvoice` launcher in `~/.local/bin`. You can also unpack the ZIP yourself. It contains `lunarvoice.py`, the `lunarvoice-asr` bridge binary, a short launcher (`lunarvoice` or `lunarvoice.cmd`), and the [desktop README](desktop/README.md).
 
 ```bash
 # List the spoken language codes

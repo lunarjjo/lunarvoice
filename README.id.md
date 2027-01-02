@@ -62,7 +62,14 @@ Tips: ketuk judul **Lunarvoice** 5 kali untuk melihat kredit.
 
 ## Desktop: cara pakai
 
-Ekstrak ZIP untuk platformmu. Isinya `lunarvoice.py`, binary jembatan `lunarvoice-asr`, peluncur singkat (`lunarvoice` atau `lunarvoice.cmd`), dan [README desktop](desktop/README.md).
+Pasang cepat di Linux x64 atau macOS (butuh `curl`, `unzip`, Python 3.8+, dan ffmpeg):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lunarjjo/lunarvoice/main/desktop/install.sh | sh
+lunarvoice transcribe video.mp4
+```
+
+Pemasang mengunduh ZIP rilis terbaru untuk platformmu dan menaruh peluncur `lunarvoice` di `~/.local/bin`. Kamu juga bisa mengekstrak ZIP sendiri. Isinya `lunarvoice.py`, binary jembatan `lunarvoice-asr`, peluncur singkat (`lunarvoice` atau `lunarvoice.cmd`), dan [README desktop](desktop/README.md).
 
 ```bash
 # Lihat daftar kode bahasa ucapan

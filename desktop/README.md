@@ -15,6 +15,18 @@ no API key.
 
 You also need **ffmpeg** in your PATH (used to read audio and to burn subtitles).
 
+## Quick install (Linux and macOS)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lunarjjo/lunarvoice/main/desktop/install.sh | sh
+lunarvoice transcribe video.mp4
+```
+
+The script downloads the latest release ZIP, installs it to
+`~/.local/share/lunarvoice` and creates the `lunarvoice` launcher in
+`~/.local/bin`. Set `LUNARVOICE_PREFIX` or `LUNARVOICE_BIN` to change those
+folders. On Windows, unpack the ZIP and run `lunarvoice.cmd`.
+
 ## Quick start
 
 ```bash
